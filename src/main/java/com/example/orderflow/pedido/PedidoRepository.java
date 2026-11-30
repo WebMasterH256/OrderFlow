@@ -1,0 +1,13 @@
+package com.example.orderflow.pedido;
+
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+public interface PedidoRepository extends JpaRepository<Pedido, UUID> {
+
+	@EntityGraph(attributePaths = {"itens"})
+	Optional<Pedido> findWithItemsById(UUID id);
+}

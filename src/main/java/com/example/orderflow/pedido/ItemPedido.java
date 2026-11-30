@@ -1,0 +1,40 @@
+package com.example.orderflow.pedido;
+
+import com.example.orderflow.produto.Produto;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "item_pedido")
+@Getter @NoArgsConstructor(access = AccessLevel.PROTECTED)
+public class ItemPedido {
+	
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
+	
+	
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "pedido_id")
+	private Pedido pedido;
+	
+	@ManyToOne(fetch = FetchType.LAZY, optional = false)
+	@JoinColumn(name = "produto_id")
+	private Produto produto;
+	
+	private int quantidade;
+	
+	@Column(name = "preco_unitario_centavos")
+	private long precoUnitarioCentavos;
+	
+	public ItemPedido(Pedido pedido, Produto produto, int quantidade) {
+		this.pedido = pedido;
+		this.produto = produto;
+		this.quantidade = quantidade;
+		this.precoUnitarioCentavos = produto.getPrecoCentavos(); // congela o preço
+	}
+	
+	public long subtotal() { return precoUnitarioCentavos * quantidade; }
+}
