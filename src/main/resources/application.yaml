@@ -1,0 +1,24 @@
+spring:
+  
+  application:
+    name: OrderFlow
+    
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orderflow}
+    username: ${DB_USER:orderflow}
+    password: ${DB_PASSWORD:orderflow}
+    
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    
+    enabled: true
+
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
