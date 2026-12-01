@@ -8,7 +8,6 @@ public class OrderFlowApplication {
 	
 	public static void main(String[] args) {
 		SpringApplication.run(OrderFlowApplication.class, args);
-		System.out.println("A aplicação iniciou com sucesso!");
 	}
 	
 }

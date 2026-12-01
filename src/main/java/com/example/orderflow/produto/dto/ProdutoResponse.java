@@ -4,5 +4,6 @@ public record ProdutoResponse(
 	 Long id,
 	 String sku,
 	 String nome,
-	 long precoCentavos
+	 long precoCentavos,
+	 boolean ativo
 ) {}

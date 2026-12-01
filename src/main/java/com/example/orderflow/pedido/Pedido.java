@@ -5,7 +5,9 @@ import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.CreationTimestamp;
 
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -20,7 +22,11 @@ public class Pedido {
 	
 	@Enumerated(EnumType.STRING)
 	private StatusPedido status;
-	
+
+	@CreationTimestamp
+	@Column(name = "criado_em", nullable = false, updatable = false)
+	private OffsetDateTime dataCriacao;
+
 	@Column(name = "total_centavos")
 	private long totalCentavos;
 	

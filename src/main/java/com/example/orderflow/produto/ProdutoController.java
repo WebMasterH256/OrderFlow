@@ -1,5 +1,6 @@
 package com.example.orderflow.produto;
 
+import com.example.orderflow.produto.dto.AtualizarProdutoRquest;
 import com.example.orderflow.produto.dto.CriarProdutoRequest;
 import com.example.orderflow.produto.dto.ProdutoResponse;
 import jakarta.validation.Valid;
@@ -12,20 +13,44 @@ import org.springframework.web.bind.annotation.*;
 public class ProdutoController 
 {
 	@Autowired
-	private final ProdutoService prodServive;
+	private final ProdutoService prodService;
 	
-	public ProdutoController(ProdutoService prodServive) {
-		this.prodServive = prodServive;
+	public ProdutoController(ProdutoService prodService) {
+		this.prodService = prodService;
+	}
+	
+	
+	@GetMapping("/{sku}")
+	public Produto getBySku(String sku) {
+		return prodService.getBySku(sku);
 	}
 	
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public ProdutoResponse criar ( @Valid @RequestBody CriarProdutoRequest req ) 
+	public ProdutoResponse criarProduto (@Valid @RequestBody CriarProdutoRequest req)
 	{
-		var p = prodServive.criar(req);
+		var p = prodService.criar(req);
 		return new ProdutoResponse(
-			 p.getId(), p.getSku(), p.getNome(), p.getPrecoCentavos() 
+			 p.getId(), p.getSku(), p.getNome(), p.getPrecoCentavos(), p.isAtivo()
 		);
 	}
 	
+	@PutMapping("/{sku}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void atualizarBySku (@PathVariable String sku, @Valid @RequestBody AtualizarProdutoRquest req) {
+		prodService.atualizarBySku(sku, req.precoCentavos());
+	}
+	
+	
+	@PutMapping("/{sku}/status")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	public void atualizarStatus (@PathVariable String sku) {
+		
+		var prod = prodService.getBySku(sku);
+		
+		if (prod.isAtivo())
+			prodService.desativarBySku(sku);
+		else
+			prodService.ativarBySku(sku);
+	}
 }
