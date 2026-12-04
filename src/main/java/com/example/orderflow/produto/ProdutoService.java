@@ -4,9 +4,14 @@ import com.example.orderflow.compartilhado.erro.RecursoNaoEncontradoException;
 import com.example.orderflow.compartilhado.erro.RegraDeNegocioException;
 import com.example.orderflow.compartilhado.erro.TransacaoInvalidaException;
 import com.example.orderflow.produto.dto.CriarProdutoRequest;
+import com.example.orderflow.produto.dto.ProdutoResponse;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
 
 @Service
 public class ProdutoService {
@@ -17,15 +22,36 @@ public class ProdutoService {
 	public ProdutoService(ProdutoRepository prodRepos) {
 		this.prodRepos = prodRepos;
 	}
+	private static final String 
+		 PRODUTO_NAO_ENCONTRADO = "O produto requerido não foi encontrado";
 	
-	public Produto getBySku(String sku) {
+	
+	// NUNCA USA ISSO EM PRODUÇÃO
+	private Produto buscarPorSku(String sku) {
 		return prodRepos
-			        .findBySku(sku)
-			        .orElseThrow(() -> new RecursoNaoEncontradoException("O produto requerido não foi encontrado"));
+				.findBySku(sku)
+				.orElseThrow(() -> new RecursoNaoEncontradoException(PRODUTO_NAO_ENCONTRADO));
+	}
+	
+	
+	public ProdutoResponse getBySku(String sku) {
+		return ProdutoResponse.of(buscarPorSku(sku));
+	}
+	
+	public List<ProdutoResponse> getAll() {
+		return prodRepos.findAll().stream()
+			        .map(ProdutoResponse::of)
+			        .toList();
+	}
+	
+	@Transactional(readOnly = true)
+	public Page<ProdutoResponse> listar(Pageable pageable) {
+		return prodRepos.findAll(pageable)
+			        .map(ProdutoResponse::of);
 	}
 	
 	@Transactional
-	public Produto criar(CriarProdutoRequest req) 
+	public Produto criarProduto(CriarProdutoRequest req) 
 	{
 		if (prodRepos.existsBySku(req.sku())) {
 			throw new RegraDeNegocioException("Produto ja existe");
@@ -37,32 +63,25 @@ public class ProdutoService {
 	}
 	
 	@Transactional
-	public void ativarBySku(String sku) {
-		var prod = prodRepos
-			            .findBySku(sku)
-			            .orElseThrow(() -> new RecursoNaoEncontradoException("O produto requerido não foi encontrado"));
+	public void atualizarStatus(String sku) {
+		var prod = this.buscarPorSku(sku);
+	
+		if (prod.isAtivo())
+			prod.desativar();
+		else
+			prod.ativar();
 		
-		prod.ativar();
-		prodRepos.save(prod);
-	}
-	@Transactional
-	public void desativarBySku(String sku) {
-		var prod = prodRepos
-			            .findBySku(sku)
-			            .orElseThrow(() -> new RecursoNaoEncontradoException("O produto requerido não foi encontrado"));
-		
-		prod.desativar();
 		prodRepos.save(prod);
 	}
 	
 	@Transactional
-	public void atualizarBySku(String sku, long precoCentavos) {
+	public void atualizarBySku(String sku, String novoNome, long precoCentavos) {
 		
-		if (precoCentavos < 0) throw new TransacaoInvalidaException("O preço não pode ser negativo");
+		if (precoCentavos <= 0) throw new TransacaoInvalidaException("O preço não pode ser negativo");
 		
-		var prod = prodRepos
-			            .findBySku(sku)
-			            .orElseThrow(() -> new RecursoNaoEncontradoException("O produto requerido não foi encontrado"));
+		var prod = this.buscarPorSku(sku);
+		
+		prod.atualizarNome(novoNome);
 		prod.atualizarPreco(precoCentavos);
 		prodRepos.save(prod);
 	}

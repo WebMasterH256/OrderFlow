@@ -43,6 +43,10 @@ public class Produto {
 		this.precoCentavos = novoPreco;
 	}
 	
+	public void atualizarNome(String novoNome) {
+		this.nome = novoNome;
+	}
+	
 	public void ativar() {
 		this.ativo = true;
 	}

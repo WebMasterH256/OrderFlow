@@ -1,12 +1,14 @@
 package com.example.orderflow.produto;
 
-import com.example.orderflow.produto.dto.AtualizarProdutoRquest;
-import com.example.orderflow.produto.dto.CriarProdutoRequest;
-import com.example.orderflow.produto.dto.ProdutoResponse;
+import com.example.orderflow.produto.dto.*;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/produtos")
@@ -20,37 +22,41 @@ public class ProdutoController
 	}
 	
 	
+	
 	@GetMapping("/{sku}")
-	public Produto getBySku(String sku) {
+	public ProdutoResponse getBySku(@PathVariable String sku) {
 		return prodService.getBySku(sku);
+	}
+	
+	@GetMapping
+	public List<ProdutoResponse> getAll() {
+		return prodService.getAll();
+	}
+	
+	@GetMapping("/lista")
+	public Page<ProdutoResponse> listarProdutos(Pageable page) {
+		return prodService.listar(page);
 	}
 	
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public ProdutoResponse criarProduto (@Valid @RequestBody CriarProdutoRequest req)
 	{
-		var p = prodService.criar(req);
-		return new ProdutoResponse(
-			 p.getId(), p.getSku(), p.getNome(), p.getPrecoCentavos(), p.isAtivo()
-		);
+		var prod = prodService.criarProduto(req);
+		return ProdutoResponse.of(prod);
 	}
+	
 	
 	@PutMapping("/{sku}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void atualizarBySku (@PathVariable String sku, @Valid @RequestBody AtualizarProdutoRquest req) {
-		prodService.atualizarBySku(sku, req.precoCentavos());
+	public void atualizarBySku (@PathVariable String sku, @Valid @RequestBody AtualizarProdutoRequest req) {
+		prodService.atualizarBySku(sku, req.nome(), req.precoCentavos());
 	}
-	
 	
 	@PutMapping("/{sku}/status")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void atualizarStatus (@PathVariable String sku) {
-		
-		var prod = prodService.getBySku(sku);
-		
-		if (prod.isAtivo())
-			prodService.desativarBySku(sku);
-		else
-			prodService.ativarBySku(sku);
+	public void trocarStatus (@PathVariable String sku) {
+		prodService.atualizarStatus(sku);
 	}
+	
 }
