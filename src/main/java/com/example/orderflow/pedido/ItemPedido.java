@@ -1,6 +1,7 @@
 package com.example.orderflow.pedido;
 
 import com.example.orderflow.produto.Produto;
+import com.example.orderflow.compartilhado.erro.RegraDeNegocioException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -30,11 +31,21 @@ public class ItemPedido {
 	private long precoUnitarioCentavos;
 	
 	public ItemPedido(Pedido pedido, Produto produto, int quantidade) {
+		if (quantidade <= 0) {
+			throw new RegraDeNegocioException("A quantidade deve ser maior que zero");
+		}
 		this.pedido = pedido;
 		this.produto = produto;
 		this.quantidade = quantidade;
 		this.precoUnitarioCentavos = produto.getPrecoCentavos(); // congela o preço
 	}
 	
+	void alterarQuantidade(int quantidade) {
+		if (quantidade <= 0) {
+			throw new RegraDeNegocioException("A quantidade deve ser maior que zero");
+		}
+		this.quantidade = quantidade;
+	}
+
 	public long subtotal() { return precoUnitarioCentavos * quantidade; }
 }

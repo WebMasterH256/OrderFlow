@@ -1,5 +1,7 @@
 package com.example.orderflow.pedido;
 
+import com.example.orderflow.compartilhado.erro.TransacaoInvalidaException;
+import com.example.orderflow.compartilhado.erro.RecursoNaoEncontradoException;
 import com.example.orderflow.produto.Produto;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
@@ -37,9 +39,11 @@ public class Pedido {
 	private Long versao;
 	
 	
-	public Pedido(UUID id) {
-		this.id = id;
+	public Pedido(List<ItemPedido> produtos) {
+		this.id = UUID.randomUUID();
 		this.status = StatusPedido.CRIADO;
+		
+		this.itens = produtos;
 	}
 	
 	public void adicionarItem(Produto produto, int quantidade) {
@@ -47,4 +51,32 @@ public class Pedido {
 		itens.add(item);
 		totalCentavos += item.subtotal();
 	}
+	
+	public void alterarQuantidadeItem(ItemPedido item, int quantidade) {
+		if (!itens.contains(item)) {
+			throw new RecursoNaoEncontradoException("O item não pertence a este pedido");
+		}
+		long subtotalAnterior = item.subtotal();
+		item.alterarQuantidade(quantidade);
+		totalCentavos += item.subtotal() - subtotalAnterior;
+	}
+
+	public void removerItem(ItemPedido item) {
+		if (!itens.remove(item)) {
+			throw new RecursoNaoEncontradoException("O item não pertence a este pedido");
+		}
+		totalCentavos -= item.subtotal();
+	}
+	
+	
+	private void transitarPara(StatusPedido destino) {
+		if (!status.podeIrPara(destino)) {
+			throw new TransacaoInvalidaException("Não é possível ir de " + status + " para " + destino);
+		}
+		this.status = destino;
+	}
+	
+	public void mudarStatus(StatusPedido novoStatus) { transitarPara(novoStatus); }
+	
+	public void cancelar() { transitarPara(StatusPedido.CANCELADO); }
 }
