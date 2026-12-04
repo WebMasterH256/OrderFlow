@@ -2,9 +2,7 @@ package com.example.orderflow.estoque;
 
 import com.example.orderflow.produto.Produto;
 import jakarta.persistence.*;
-import lombok.AccessLevel;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 @Entity
 @Table(name = "estoque")
