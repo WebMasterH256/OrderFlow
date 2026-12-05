@@ -8,7 +8,7 @@
 		<version>4.1.3</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.example</groupId>
+	<groupId>dev.webmasterh256.orderflow</groupId>
 	<artifactId>OrderFlow</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>OrderFlow</name>
