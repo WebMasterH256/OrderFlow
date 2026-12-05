@@ -1,4 +1,4 @@
-package com.example.orderflow;
+package dev.webmasterh256.orderflow;
 
 import org.springframework.boot.SpringApplication;
 
